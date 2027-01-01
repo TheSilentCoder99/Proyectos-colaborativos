@@ -1,72 +1,118 @@
-# Plataforma de Proyectos Colaborativos (PRACTICA-LARAVEL)
+# Plataforma de Proyectos Colaborativos
 
-Plataforma web de gestión de proyectos colaborativos desarrollada con **Laravel** como proyecto final del módulo de Desarrollo Web en Entorno Servidor (DWES), correspondiente al segundo curso del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Web (DAW).
+Aplicación web desarrollada con Laravel para gestionar proyectos, usuarios y equipos colaborativos. La hice como proyecto práctico para aprender Laravel, Eloquent, Blade, autenticación, permisos y desarrollo web con PHP.
+
+Forma parte del proyecto final del módulo Desarrollo Web en Entorno Servidor (DWES), correspondiente al segundo curso del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Web (DAW). Al ser una aplicación de aprendizaje, quizá todavía contenga errores o detalles que se me escaparon.
 
 ## Descripción
 
-Aplicación web que permite gestionar proyectos y organizar equipos de trabajo desde una única plataforma. 
+La plataforma permite registrar usuarios, iniciar sesión, crear y consultar proyectos, buscar información, gestionar perfiles y organizar colaboradores dentro de cada proyecto. Los proyectos tienen propietario, descripción, fecha límite y estado. Cada colaborador puede tener un rol y unas horas de contribución dentro del proyecto.
 
-Los usuarios pueden registrarse, iniciar sesión, administrar sus proyectos, buscar tanto proyectos como usuarios mediante filtros, e incorporar o eliminar colaboradores asignándoles responsabilidades y horas de dedicación. Además, la plataforma cuenta con un sistema de administración y control de permisos basado en políticas (*Policies*).
+La aplicación sigue la arquitectura MVC de Laravel y usa Blade para renderizar las vistas en servidor.
 
-La aplicación está desarrollada siguiendo la arquitectura MVC de Laravel, utilizando Blade para generar las vistas en el servidor (SSR).
+## Funcionalidades actuales
 
-## Funcionalidades
+- Registro, inicio de sesión, cierre de sesión y recuperación de contraseña mediante Laravel Breeze.
+- Perfil personal con actualización de datos y contraseña.
+- Listado y búsqueda de proyectos por título, descripción o estado.
+- Creación, consulta, edición y eliminación de proyectos.
+- Propietario asociado a cada proyecto mediante `user_id`.
+- Gestión de colaboradores mediante la tabla pivote `project_user`.
+- Asignación de rol y horas de contribución por colaborador.
+- Gestión de equipo desde una vista dedicada.
+- Listado y búsqueda de usuarios.
+- Creación de usuarios desde el panel de usuarios.
+- Campo `is_admin` para distinguir administradores.
+- Políticas de proyecto para editar/eliminar únicamente como propietario o administrador.
+- Confirmaciones JavaScript antes de eliminar proyectos y usuarios.
+- Interfaz responsive con Blade, CSS, JavaScript, Tailwind/Vite y Alpine.js.
 
-La aplicación contempla las siguientes funcionalidades principales:
+## Tecnologías
 
-- **Autenticación y gestión de perfil:** registro, inicio de sesión, cierre de sesión y modificación de datos de usuario (incluyendo actualización directa de correo electrónico sin verificación previa).
-- **Gestión de usuarios (Administración):** operaciones CRUD sobre usuarios restringidas exclusivamente a perfiles con rol de administrador (`is_admin`).
-- **Gestión de proyectos:** creación, consulta, edición y eliminación de proyectos (CRUD) con confirmaciones de seguridad mediante JavaScript antes del borrado.
-- **Gestión de equipos y colaboradores:** vista dedicada y controlador específico para incorporar o eliminar usuarios en proyectos existentes, visualizando los miembros desde la vista detalle de cada proyecto.
-- **Asignación de roles y horas:** posibilidad de definir el papel (`role`) y las horas de contribución (`contribution_hours`) de cada participante dentro del proyecto.
-- **Buscador avanzado:** filtrado dinámico de usuarios y búsqueda de proyectos por criterio y por estado del proyecto.
-- **Control de permisos (Policies):** autorización granular que devuelve errores `403 Forbidden` ante intentos de acceso o modificación no autorizados.
-
-## Tecnologías utilizadas
-
-| Tecnología | Utilización |
+| Tecnología | Uso |
 |---|---|
-| PHP 8.3+ | Lenguaje de programación del servidor |
-| Laravel 13 | Framework backend |
-| Blade | Motor de plantillas |
-| MySQL | Sistema gestor de bases de datos |
-| Eloquent ORM | Gestión de modelos y relaciones |
-| Laravel Sail | Entorno de desarrollo con Docker |
-| JavaScript | Interactividad y confirmaciones de borrado en cliente |
-| Vite | Gestión y compilación de recursos frontend |
-| CSS | Estilos personalizados e identidad visual de la interfaz |
+| PHP ^8.3 | Lenguaje del servidor |
+| Laravel ^13.17 | Framework backend |
+| Laravel Breeze | Autenticación |
+| Blade | Plantillas SSR |
+| Eloquent ORM | Modelos y relaciones |
+| MySQL 8.4 | Base de datos recomendada con Laravel Sail |
+| SQLite | Base de datos local alternativa |
+| Laravel Sail / Docker | Entorno de desarrollo |
+| Vite 8 | Compilación frontend |
+| Tailwind CSS 3 / Alpine.js 3 | Estilos e interactividad |
+| JavaScript | Confirmaciones y comportamiento cliente |
+
+Laravel Sail crea servicios para MySQL, Redis, Meilisearch, Mailpit y Selenium. El proyecto puede usar MySQL mediante Sail o SQLite mediante una ejecución local.
 
 ## Modelo de datos
 
-La aplicación utiliza las siguientes entidades principales:
+### Users
 
-- **Users:** almacena la información de los usuarios registrados, incluyendo el campo booleano `is_admin` para distinguir a los administradores de los usuarios estándar.
-- **Projects:** almacena los proyectos, incluyendo su título, descripción, fecha límite, estado y propietario.
-- **Project_User:** tabla intermedia que establece la relación muchos a muchos entre usuarios y proyectos.
+- `id`
+- `name`
+- `email`
+- `password`
+- `is_admin`
+- `remember_token`
+- timestamps
 
-La relación entre usuarios y proyectos permite que:
+Un usuario puede:
 
-- Un usuario pueda crear varios proyectos.
-- Un proyecto pertenezca a un único usuario propietario.
-- Un usuario pueda colaborar en diferentes proyectos.
-- Un proyecto pueda tener múltiples colaboradores.
+- Ser propietario de varios proyectos.
+- Colaborar en varios proyectos.
+- Tener diferentes roles y horas de contribución según el proyecto.
 
-La tabla intermedia `project_user` incorpora información adicional sobre cada participación:
+### Projects
 
-- `role`: función desempeñada por el colaborador.
-- `contribution_hours`: horas dedicadas al proyecto.
+- `id`
+- `user_id` (`users.id`, propietario)
+- `title`
+- `description`
+- `due_date`
+- `status`
+- timestamps
 
-## Instalación y ejecución
+Cada proyecto pertenece a un único propietario y puede tener varios colaboradores.
 
-### Requisitos previos
+### project_user
 
-- Git.
-- Docker y Docker Compose.
-- PHP 8.3 o superior.
-- Composer.
-- Node.js y npm.
+Tabla pivote muchos a muchos entre usuarios y proyectos:
 
-### 1. Clonar el repositorio
+- `user_id`
+- `project_id`
+- `role`
+- `contribution_hours`
+- timestamps
+- combinación única (`user_id`, `project_id`)
+
+## Rutas principales
+
+Todas las rutas de aplicación están dentro del middleware `auth`, excepto la raíz y las rutas de autenticación.
+
+| Ruta | Acción |
+|---|---|
+| `/dashboard` | Listado y búsqueda de proyectos |
+| `/projects/create` | Formulario de creación |
+| `/projects/{project}` | Detalle del proyecto |
+| `/projects/{project}/edit` | Edición del proyecto |
+| `/projects/{project}/team` | Gestión del equipo |
+| `/users` | Listado y búsqueda de usuarios |
+| `/users/create` | Creación de usuario |
+| `/users/{user}` | Detalle de usuario |
+| `/profile` | Perfil del usuario autenticado |
+
+## Instalación con Laravel Sail
+
+### Requisitos
+
+- Git
+- Docker y Docker Compose
+- PHP 8.3 o superior
+- Composer
+- Node.js y npm
+
+### 1. Clonar
 
 ```bash
 git clone https://github.com/TheSilentCoder99/Plataforma-proyectos-colaborativos.git
@@ -79,137 +125,181 @@ cd Plataforma-proyectos-colaborativos
 composer install
 ```
 
-### 3. Configurar las variables de entorno
-
-Crear el archivo `.env` a partir del archivo de ejemplo:
+### 3. Crear `.env`
 
 ```bash
 cp .env.example .env
 ```
 
-Configurar las variables de conexión a la base de datos según el servicio definido en `compose.yaml`.
+El archivo `.env` contiene secretos y configuración local. Está ignorado por Git y no debe añadirse al repositorio.
 
-### 4. Iniciar los contenedores
+Para usar Sail con MySQL, configura al menos:
+
+```dotenv
+APP_NAME="Plataforma proyectos colaborativos"
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://localhost
+
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=sail
+DB_PASSWORD=password
+```
+
+Los valores `DB_USERNAME` y `DB_PASSWORD` también los usa el contenedor MySQL de Sail. Si cambias las credenciales, usa los mismos valores en `.env`.
+
+### 4. Generar la clave
 
 ```bash
 ./vendor/bin/sail up -d
-```
-
-### 5. Generar la clave de aplicación
-
-```bash
 ./vendor/bin/sail artisan key:generate
 ```
 
-### 6. Ejecutar las migraciones y seeders
-
-Para crear las tablas y poblar la base de datos con los factories y usuarios de prueba por defecto (administrador y usuario estándar):
+### 5. Migrar y poblar
 
 ```bash
 ./vendor/bin/sail artisan migrate --seed
 ```
 
-### 7. Instalar dependencias frontend
+### 6. Instalar y compilar frontend
 
 ```bash
 npm install
-```
-
-### 8. Compilar los recursos frontend
-
-Para desarrollo:
-
-```bash
 npm run dev
 ```
 
-Para generar los recursos de producción:
+Para producción:
 
 ```bash
 npm run build
 ```
 
-Una vez completados estos pasos, la aplicación estará disponible en:
+La aplicación estará disponible en `http://localhost` si `APP_PORT` mantiene el valor predeterminado `80`.
 
-```text
-http://localhost
-```
-
-Para detener los contenedores:
+Para detener Sail:
 
 ```bash
 ./vendor/bin/sail down
 ```
 
-## Usuarios de prueba (Seeders)
+## Instalación local con SQLite
 
-Al ejecutar las migraciones con `--seed`, el sistema genera datos iniciales mediante *Factories* y crea dos cuentas por defecto para facilitar las pruebas de permisos y roles:
+También puede ejecutarse sin Docker usando SQLite:
 
-- **Usuario Administrador (`is_admin = true`):** con acceso completo a la gestión CRUD de todos los usuarios y supervisión de la plataforma.
-- **Usuario Estándar (`is_admin = false`):** para validar las restricciones de acceso (`403`) y el flujo normal de creación de proyectos y colaboración en equipos.
-
-*(Consultar `database/seeders/DatabaseSeeder.php` para ver las credenciales exactas configuradas).*
-
-## Estructura del proyecto
-
-La aplicación sigue la estructura convencional de Laravel:
-
-```text
-Plataforma-proyectos-colaborativos/
-│
-├── app/
-│   ├── Http/
-│   │   ├── Controllers/   # Controladores de Proyectos, Usuarios y Equipos
-│   │   └── Requests/
-│   ├── Models/            # Modelos User y Project con relaciones Eloquent
-│   └── Policies/          # Políticas de autorización (UserPolicy, ProjectPolicy)
-│
-├── bootstrap/
-├── config/
-├── database/
-│   ├── factories/         # Factories para generación de proyectos y usuarios
-│   ├── migrations/        # Migraciones (users, is_admin, projects, project_user)
-│   └── seeders/           # Seeders con usuarios de prueba y datos iniciales
-│
-├── public/
-├── resources/
-│   ├── css/               # Estilos personalizados y logotipo
-│   ├── js/                # Scripts de confirmación de acciones
-│   └── views/             # Vistas Blade (proyectos, usuarios, equipos)
-│
-├── routes/
-│   └── web.php            # Definición organizada de rutas web
-│
-├── storage/
-├── tests/
-├── compose.yaml
-├── composer.json
-├── package.json
-└── README.md
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed
+npm install
+npm run dev
+php artisan serve
 ```
 
-## Seguridad
+En `.env`:
 
-La aplicación contempla diferentes mecanismos de seguridad:
+```dotenv
+DB_CONNECTION=sqlite
+```
 
-- **Autenticación:** protección de rutas y funcionalidades privadas mediante middleware de sesión.
-- **Autorización basada en Policies:**
-  - Solo los usuarios con rol administrador (`is_admin`) pueden realizar operaciones CRUD sobre otros usuarios.
-  - Solo los propietarios de un proyecto pueden editarlo, eliminarlo o gestionar su equipo de colaboradores.
-  - Respuesta HTTP `403 Forbidden` ante cualquier intento de acción no autorizada.
-- **Validación y protección de formularios:** validación de datos en el servidor y protección CSRF activa en todos los formularios.
-- **Integridad referencial:** uso de relaciones Eloquent y claves foráneas en las migraciones.
+No añadas `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` ni `DB_PASSWORD` para SQLite. El archivo `database/database.sqlite` está ignorado por Git.
+
+## Seeders y usuarios de prueba
+
+`migrate --seed` crea:
+
+- Un usuario administrador fijo.
+- Un usuario estándar fijo.
+- 20 usuarios aleatorios.
+- 20 proyectos aleatorios.
+- Colaboradores aleatorios en cada proyecto.
+
+Credenciales predeterminadas:
+
+| Cuenta | Email | Contraseña |
+|---|---|---|
+| Administrador | `admin@correo.com` | `contraseña` |
+| Usuario estándar | `Noadmin@correo.com` | `contraseña` |
+
+El administrador puede cambiarse mediante variables opcionales en `.env`:
+
+```dotenv
+ADMIN_NAME=admin
+ADMIN_EMAIL=admin@correo.com
+ADMIN_PASS=contraseña
+```
+
+La contraseña del usuario estándar permanece fija en el seeder.
+
+## Permisos y autorización
+
+La aplicación intenta separar acciones según el usuario autenticado:
+
+- Todas las rutas de aplicación requieren sesión iniciada.
+- `ProjectPolicy` permite editar y eliminar proyectos al propietario o a un administrador.
+- `UserPolicy` define las acciones de creación, actualización y eliminación de usuarios para administradores.
+- Las vistas usan `@can` para mostrar algunas acciones según la policy.
+- Los formularios usan protección CSRF.
+- Los proyectos se eliminan mediante confirmación JavaScript.
+
+Este apartado refleja cómo se planteó la autorización mientras aprendía Laravel. Es posible que haya casos que no estén cubiertos con el nivel de detalle que tendría una aplicación comercial.
+
+## Seguridad básica
+
+- `.env` está ignorado por `.gitignore`.
+- `.env.example` puede versionarse porque no contiene secretos reales.
+- `database/database.sqlite` está ignorado.
+- Las contraseñas se almacenan mediante hash.
+- Los formularios usan CSRF.
+- Las entradas se validan en el servidor.
+- Las claves foráneas usan eliminación en cascada.
+- Las relaciones Eloquent evitan consultas manuales inseguras.
+
+Antes de subir cambios, puede comprobarse:
+
+```bash
+git status --short
+git ls-files --error-unmatch .env
+```
+
+El segundo comando debe fallar indicando que `.env` no está versionado. Conviene revisar siempre la zona de staging antes de hacer commit.
+
+## Estructura principal
+
+```text
+app/
+├── Http/Controllers/       Controladores
+├── Models/                 User, Project y relación pivote
+├── Policies/              ProjectPolicy y UserPolicy
+database/
+├── factories/              Factories
+├── migrations/             Esquema
+└── seeders/                Datos de prueba
+resources/
+├── views/                  Vistas Blade
+├── js/                     JavaScript
+└── css/                    Estilos
+routes/web.php              Rutas web
+compose.yaml                Servicios Sail
+composer.json               Dependencias PHP
+package.json                Dependencias frontend
+multimedia/                 Capturas del proyecto
+tests/                      Pruebas
+```
 
 ## Autor
 
-Proyecto desarrollado individualmente como parte del módulo de Desarrollo Web en Entorno Servidor (DWES).
+Proyecto desarrollado individualmente como parte del módulo DWES.
 
-**Desarrollador:** Alan Sepúlveda (`TheSilentCoder99`)  
-**Ciclo formativo:** Desarrollo de Aplicaciones Web (DAW)  
-**Centro educativo:** IES Celia Viñas  
-**Curso académico:** 2026/2027
-
----
+- **Desarrollador:** Alan Sepúlveda (`TheSilentCoder99`)
+- **Ciclo:** Desarrollo de Aplicaciones Web (DAW)
+- **Centro:** IES Celia Viñas
+- **Curso:** 2026/2027
 
 ## Licencia
 
